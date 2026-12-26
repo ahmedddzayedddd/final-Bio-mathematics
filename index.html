@@ -919,6 +919,12 @@ body.dark-mode .src-chip { background: rgba(99,102,241,0.20); color: #c7d2fe; bo
   .hero-title { font-size: 1.35rem !important; }
   .hero-sub { font-size: .82rem !important; }
 }
+.extra-card { border-top: 4px solid #7552a0; scroll-margin-top: 12px; }
+.extra-card .extra-head { flex:1; min-width:0; }
+.extra-card .extra-order { display:flex; align-items:center; gap:8px; margin:14px 0; }
+.extra-card .mode-label { display:block; margin-bottom:6px; }
+.extra-card .set-title { margin:0; } .extra-card .set-sub { margin:5px 0; }
+.extra-card .start-btn { width:100%; } .extra-expl { margin-top:8px; font-size:.9rem; line-height:1.6; text-align:right; color:var(--text); }
 </style>
 </head>
 <body>
@@ -1085,6 +1091,23 @@ body.dark-mode .src-chip { background: rgba(99,102,241,0.20); color: #c7d2fe; bo
       <button class="start-btn" onclick="startQuiz('banks')" style="margin-top: 16px; width: 100%; background: linear-gradient(135deg,#0f766e,#14b8a6); box-shadow: 0 4px 14px rgba(15,118,110,.25);">🚀 ابدأ الاختبار <bdi dir="ltr">(88 سؤال)</bdi></button>
     </div>
 
+    <section class="q-card set-card extra-card" id="extra-questions" lang="ar" dir="rtl" aria-labelledby="extra-title">
+      <div class="set-head"><div class="extra-head"><h2 id="extra-title" class="set-title">اسألة زيادة</h2>
+      <p class="set-sub">تدريب من المحاضرات. بعد ما تجاوب، هيظهر سبب الإجابة ورقم السلايد.</p></div>
+      <span class="set-count">153 سؤال</span></div>
+      <label for="sel_extra" class="mode-label">اختار المحاضرة</label>
+      <select id="sel_extra" class="set-select" onchange="updateExtraCount()">
+        <option value="extra">كل المحاضرات (153)</option>
+        <option value="E1">المحاضرة الأولى · أساسيات البيانات الحيوية (30)</option>
+<option value="E2">المحاضرة التانية · تجهيز البيانات والتجميع (54)</option>
+<option value="E2b">ملحق المحاضرة التانية · تمارين K-Means (10)</option>
+<option value="E3">المحاضرة التالتة · التحسين وGradient Descent (25)</option>
+<option value="E4">المحاضرة الرابعة · Genetic Algorithms (34)</option>
+      </select>
+      <label class="extra-order"><input id="extraShuffle" type="checkbox" onchange="pickMode(this.checked ? 'random' : 'inorder','extra')"> ترتيب عشوائي للأسئلة والاختيارات</label>
+      <button type="button" class="start-btn" onclick="startQuiz('extra')">ابدأ الاختبار (<span id="extraStartCount">153</span> سؤال)</button>
+    </section>
+
     <!-- ══ بنك الأسئلة — لوحده تحت خالص ══ -->
     <button class="start-btn" onclick="goToQBank()" style="background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 14px rgba(5,150,105,0.22); margin-top: 4px; width: 100%;">
       📚 بنك الأسئلة السريع — <span id="qbankStartCount">65</span> سؤال
@@ -1199,6 +1222,7 @@ body.dark-mode .src-chip { background: rgba(99,102,241,0.20); color: #c7d2fe; bo
         <button class="lec-badge" style="cursor: pointer;" onclick="setQBankFilter('L3')" id="qbf_L3">📉 PCA · KNN · ML Models</button>
         <button class="lec-badge" style="cursor: pointer;" onclick="setQBankFilter('L4')" id="qbf_L4">⚙️ Optimization &amp; Gradient Descent (10)</button>
         <button class="lec-badge" style="cursor: pointer;" onclick="setQBankFilter('L5')" id="qbf_L5">🧬 Genetic Algorithms (8)</button>
+        <button class="lec-badge" onclick="setQBankFilter('extra')" id="qbf_extra">اسألة زيادة (153)</button>
         <button class="lec-badge" style="cursor: pointer; border-color: #14b8a6; color: #0f766e;" onclick="setQBankFilter('banks')" id="qbf_banks">📚 بنوك السنة اللي فاتت <bdi dir="ltr">(88)</bdi></button>
       </div>
     </div>
@@ -3576,27 +3600,212 @@ const QUESTIONS = [
     "rep": 1,
     "img": "data:image/jpeg;base64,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"
   }
+,
+  {"lec": "أساسيات البيانات الحيوية", "n": 1, "q": "Which project uses mathematics to answer a biological question?", "opts": ["Archiving microscope images by date", "Fitting a curve to measured population growth", "Sorting specimen IDs alphabetically", "Indexing slides by their file names"], "ans": 1, "extra": "1", "slides": "2", "explain": "منحنى النمو نموذج رياضي بيجاوب عن تغيّر عدد الأفراد مع الزمن."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 2, "q": "Which collection most clearly illustrates heterogeneous biological data?", "opts": ["Protein sequences, cell images and clinical records", "A gene count recorded on three days", "Three columns of temperature readings", "Triplicate measurements from one assay"], "ans": 0, "extra": "1", "slides": "3", "explain": "البيانات هنا بتختلف في المصدر وكمان في التمثيل: تسلسل وصورة وسجل."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 3, "q": "While exploring a dataset, an analyst finds a pattern outside the original hypothesis. What should come next?", "opts": ["Report the pattern as a proven mechanism", "Delete the observations that show it", "Inspect whether the pattern is reproducible", "Change the recorded outcomes to match it"], "ans": 2, "extra": "1", "slides": "4", "explain": "التحليل الاستكشافي يسمح بملاحظة نمط غير متوقّع؛ إثباته يحتاج تحقق مستقل."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 4, "q": "A matrix contains 200 tissue samples and 20,000 gene features. What is p/n?", "opts": ["0.01", "19800", "100", "200"], "ans": 2, "extra": "1", "slides": "5", "explain": "عدد الخصائص مقسوم على عدد العينات يساوي 20000 ÷ 200 = 100."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 5, "q": "Several weight vectors fit the same small gene-expression dataset equally well. What is the specific issue?", "opts": ["Non-identifiability of the weights", "Absence of numerical features", "Missing labels in every row", "Perfect model generalization"], "ans": 0, "extra": "1", "slides": "5", "explain": "البيانات لا تميّز بين أكتر من مجموعة أوزان، حتى لو خطأ التدريب صغير."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 6, "q": "Which action implements regularization in a high-dimensional model?", "opts": ["Penalize large coefficients during fitting", "Replace each outcome with its prediction", "Allow every coefficient to grow unrestricted", "Judge the model only on training error"], "ans": 0, "extra": "1", "slides": "5", "explain": "العقوبة بتدفع معاملات كتير ناحية الصفر وبتحد من تعقيد النموذج."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 7, "q": "A biologist derives a change-from-baseline variable from two readings. What did the team gain?", "opts": ["A new label for every missing outcome", "An independent validation dataset", "An additional independent participant", "A feature representing a meaningful contrast"], "ans": 3, "extra": "1", "slides": "6", "explain": "اشتقّينا معلومة مفيدة من قياسات موجودة، من غير زيادة عدد المشاركين."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 8, "q": "Two columns record the same measurement in different units. What would removing one achieve?", "opts": ["Remove variation between all samples", "Increase the number of independent cases", "Reduce redundancy while retaining that signal", "Create a new principal component"], "ans": 2, "extra": "1", "slides": "7–9", "explain": "العمودين شايلين نفس المعلومة، فحذف واحد يبسط النموذج ويسرّع التدريب."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 9, "q": "A team searches over subsets of the original features. What is the decision variable?", "opts": ["Which features enter the model", "Which column title is longest", "Which row is the first patient", "Which outcome names are printed"], "ans": 0, "extra": "1", "slides": "8", "explain": "اختيار الخصائص كمسألة تحسين معناه إن قرار البحث هو إدراج أو استبعاد كل خاصية."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 10, "q": "Two measured features tend to rise together. What can correlation alone support?", "opts": ["Identical values for every observation", "A guarantee of independent information", "A proven causal effect of the first feature", "A positive association between the features"], "ans": 3, "extra": "1", "slides": "9", "explain": "الارتباط الموجب بيوصف اتجاه الحركة المشتركة، لكنه وحده لا يثبت السببية."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 11, "q": "Which pair correctly matches a categorical variable to its type?", "opts": ["Cell count — ordinal severity", "Low/medium/high severity — ordinal", "Body mass — nominal", "Treatment A/B — continuous"], "ans": 1, "extra": "1", "slides": "10، 16", "explain": "درجات الشدة ليها ترتيب طبيعي. أسماء المجموعات زي A وB فئات اسمية."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 12, "q": "A count rises from 7 colonies to 8 colonies. Which statement fits the actual count?", "opts": ["Every real value between them is possible", "The count is measured on a continuous scale", "The numbers are only unordered labels", "No whole-colony count lies between them"], "ans": 3, "extra": "1", "slides": "11–13", "explain": "العدّ منفصل. ممكن يكون المتوسط 7.5، لكن عدّ مستعمرة كاملة في طبق واحد عدد صحيح."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 13, "q": "Which display most directly summarizes integer counts of visits across a class?", "opts": ["A plot of arbitrary patient codes as weights", "A scatterplot of names against surnames", "A frequency bar for each observed count", "A dendrogram of unobserved time points"], "ans": 2, "extra": "1", "slides": "12–13", "explain": "ممكن نجمع تكرار كل قيمة منفصلة ونعرضه في عمود واضح."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 14, "q": "A concentration is reported to one decimal place. How should its underlying variable be treated?", "opts": ["Nominal, because the instrument rounds", "Ordinal, because units were specified", "Discrete, because all readings have one decimal", "Continuous, with limited recording precision"], "ans": 3, "extra": "1", "slides": "14–16", "explain": "دقة التسجيل لا تغيّر طبيعة التركيز؛ ممكن يقع بين قيمتين معروضتين."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 15, "q": "One class contains 95 of 100 samples. A model always predicts that class. What does 95% accuracy conceal?", "opts": ["It misses every sample of the minority class", "Its feature count exceeds its sample count", "It recognizes both classes equally well", "Its predictions vary across all observations"], "ans": 0, "extra": "1", "slides": "17", "explain": "النموذج صحّ في 95 حالة لكنه ما اكتشفش ولا حالة من الفئة الأقل."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 16, "q": "Why can pooling data from two laboratories be difficult even when both study the same outcome?", "opts": ["Formats and measurement quality can differ", "More sources always eliminate variability", "All numerical fields become categorical", "The outcome becomes an unsupervised label"], "ans": 0, "extra": "1", "slides": "17–18", "explain": "اختلاف التنسيق والجودة بيحتاج التوفيق بين المصدرين قبل الدمج."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 17, "q": "Which intervention targets too few independent samples most directly?", "opts": ["Record the identifiers with more digits", "Collect additional independent observations", "Rename every selected feature", "Duplicate each row ten times"], "ans": 1, "extra": "1", "slides": "18", "explain": "نسخ السجل لا يضيف معلومة مستقلة تساعدنا نعرف النموذج هيعمّم إزاي."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 18, "q": "Why involve a domain expert when choosing biological features?", "opts": ["To judge whether the variables have a meaningful interpretation", "To replace independent model evaluation", "To assign all samples to the majority class", "To guarantee a unique optimum"], "ans": 0, "extra": "1", "slides": "18", "explain": "الخبرة بالمجال بتساعد في اختيار تمثيل مناسب للظاهرة وتفسير النتائج."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 19, "q": "A file has duplicate rows, missing entries and inconsistent units. Which task should precede model fitting?", "opts": ["Use the test outcomes to set all values", "Discard every numerical column", "Resolve these quality and representation issues", "Fit the model to the original errors first"], "ans": 2, "extra": "1", "slides": "19–20", "explain": "التجهيز بيخلّي البيانات قابلة للمقارنة قبل ما النموذج يتعلم منها."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 20, "q": "Two tables use different names for the same patient key. Which step enables a reliable join?", "opts": ["Cluster the rows by their original order", "Replace every identifier by its mean", "Standardize all labels to variance one", "Reconcile the identifiers and their meanings"], "ans": 3, "extra": "1", "slides": "20", "explain": "الدمج بيعتمد على تطابق معنى المعرّف وتمثيله في الجدولين."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 21, "q": "Age in years is replaced by child, adult or older adult. Which information is lost?", "opts": ["The membership of each age band", "The ordering of the named bands", "Exact differences within each age band", "The number of records in the table"], "ans": 2, "extra": "1", "slides": "20", "explain": "التقطيع بيحتفظ بالفئة، لكن ما نقدرش نسترجع العمر الدقيق لكل شخص."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 22, "q": "Which action reduces dimensionality through extraction rather than selection?", "opts": ["Remove a constant column", "Replace several columns by a derived component", "Drop a duplicated feature", "Retain three original assay columns"], "ans": 1, "extra": "1", "slides": "21", "explain": "الاستخراج بيكوّن متغير جديد من الأصل؛ الاختيار بيحتفظ بأعمدة أصلية."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 23, "q": "After a pattern has been mined, which activity belongs to postprocessing?", "opts": ["Evaluate its usefulness and visualize it", "Choose the input file format", "Fix inconsistent units before fitting", "Acquire the initial raw observations"], "ans": 0, "extra": "1", "slides": "22", "explain": "بعد استخراج النمط، بنقيّمه ونقدّمه في شكل قابل للتفسير."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 24, "q": "Given known class labels for training, which pair matches the lecture's classification examples?", "opts": ["K-means and average linkage", "PCA and min-max scaling", "Z-score and KNN imputation", "Support vector machine and random forest"], "ans": 3, "extra": "1", "slides": "23–24", "explain": "المحاضرة بتذكر SVM وRandom Forest لتعلّم فئات معروفة من أمثلة عليها تسميات."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 25, "q": "A team has measurements but no group labels. It wants to discover patient subgroups. Which task fits?", "opts": ["Prediction of a numerical target", "Unsupervised clustering", "Supervised classification", "Evaluation against known class labels"], "ans": 1, "extra": "1", "slides": "23–24", "explain": "المطلوب نكتشف المجموعات من البيانات نفسها."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 26, "q": "Two labeled tasks predict a risk category and a numerical measurement. How are they classified, respectively?", "opts": ["Clustering and regression", "Regression and classification", "Classification and regression", "Dimensionality reduction and clustering"], "ans": 2, "extra": "1", "slides": "24", "explain": "نوع الناتج هو اللي بيفرّق: فئة في المهمة الأولى وقيمة عددية في التانية."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 27, "q": "In the workflow diagram, why reserve the test set before model tuning?", "opts": ["To select the best hyperparameters from test labels", "To guarantee that no sample is misclassified", "To train the weights on all known outcomes", "To evaluate the chosen model on held-out examples"], "ans": 3, "extra": "1", "slides": "24", "explain": "الاختبار النهائي يقيس التعميم على أمثلة خارج التدريب والضبط."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 28, "q": "For spatial image data versus data with explicit links between entities, which architectures are suggested, respectively?", "opts": ["Two unrelated linear regressions", "2D/3D CNN and graph convolutional network", "K-means and a recurrent network", "Graph convolutional network and 2D/3D CNN"], "ans": 1, "extra": "1", "slides": "24", "explain": "الالتفاف المكاني يستفيد من تجاور البكسلات، والتفاف الرسوم البيانية يستفيد من الروابط بين الكيانات."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 29, "q": "A sequence's order matters. Which alternatives appear together on the model-choice chart?", "opts": ["Random forest or 3D convolutional network", "Recurrent network or 1D convolutional network", "Graph convolution or Ward linkage", "Multilayer perceptron or min-max scaling"], "ans": 1, "extra": "1", "slides": "24", "explain": "المخطط بيقترح شبكات متكررة أو التفاف أحادي البعد للبيانات المتسلسلة."},
+  {"lec": "أساسيات البيانات الحيوية", "n": 30, "q": "On the neural-network branch of the chart, inputs have no graph, spatial or sequential structure. Which fallback is shown?", "opts": ["Recurrent neural network", "Multilayer perceptron", "3D convolutional network", "Graph convolutional network"], "ans": 1, "extra": "1", "slides": "24", "explain": "بعد استبعاد البنى المتخصصة، المخطط يوصل للشبكة متعددة الطبقات."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 1, "q": "A laboratory exports thousands of measurements. What turns the raw table into an interpretable result?", "opts": ["Treating each row as a confirmed explanation", "Increasing the number of digits in each cell", "Relating analyzed patterns back to the study question", "Sorting columns alphabetically and stopping"], "ans": 2, "extra": "2", "slides": "2–5", "explain": "البيانات الخام محتاجة سؤال وتحليل وتفسير عشان تدينا معرفة."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 2, "q": "Which representation turns an image into a numerical input vector most directly?", "opts": ["A count of the files in its folder", "The name of the camera model", "A sequence of pixel intensities", "A list of class names without pixels"], "ans": 2, "extra": "2", "slides": "4", "explain": "شدة كل بكسل ممكن تمثّل عنصر في متجه المدخلات."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 3, "q": "Two teams use the same learner but only one checks raw-data quality. Why can results differ?", "opts": ["A bigger table eliminates measurement errors", "Quality problems propagate into model fitting", "Preprocessing changes study outcomes by definition", "Using the same learner forces identical predictions"], "ans": 1, "extra": "2", "slides": "6–10", "explain": "الخوارزمية بتتعلم من المدخلات؛ تجهيزها جزء مهم من وقت التحليل وجودته."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 4, "q": "Which pair would help you inspect raw expression data before imputation?", "opts": ["Cluster labels and final model weights alone", "Test predictions and final accuracy alone", "A heatmap and per-column summaries", "The final report and a stopping threshold"], "ans": 2, "extra": "2", "slides": "11–13", "explain": "الخريطة الحرارية والملخصات بيوضحوا توزيعات وقيم غريبة أو ناقصة بدري."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 5, "q": "A value is unknown, but a genuine zero means the quantity was measured as absent. What goes wrong if missing entries become zero?", "opts": ["Unknown measurements appear to be observed absences", "The sample size necessarily doubles", "The measured zeros become positive values", "All remaining values become missing"], "ans": 0, "extra": "2", "slides": "14", "explain": "الصفر له معنى فعلي هنا، وتعويض المفقود بيه يخلط بين حالتين مختلفتين."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 6, "q": "If half the rows have one missing field, which consequence follows from deleting all incomplete rows?", "opts": ["All observed features become standardized", "The number of usable rows falls by half", "Every deleted value is recovered exactly", "The remaining sample is guaranteed representative"], "ans": 1, "extra": "2", "slides": "14", "explain": "حذف الصفوف بيقلل عدد العينات، وما يضمنش إن الباقي يمثّل البيانات الأصلية."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 7, "q": "Which imputation method alternates an expectation step with parameter re-estimation?", "opts": ["Principal component projection", "Expectation–maximization", "Min-max scaling", "Single-linkage clustering"], "ans": 1, "extra": "2", "slides": "14", "explain": "الـ EM بيكرّر خطوة التوقّع وخطوة تعظيم معيار التقدير."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 8, "q": "Observed values are 2, 3, 4 and 91. Which median would be used for median imputation?", "opts": ["47", "4", "3.5", "25"], "ans": 2, "extra": "2", "slides": "14", "explain": "القيم مرتبة، والوسيط متوسط القيمتين الوسطانيين: (3 + 4) ÷ 2."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 9, "q": "When imputing feature j, a very near candidate is also missing j. How should this candidate be handled?", "opts": ["Skip it as a donor for feature j", "Let it supply the target value anyway", "Discard the entire target feature", "Use its missing entry as zero"], "ans": 0, "extra": "2", "slides": "15–18", "explain": "الجار لازم يكون عنده قيمة مرصودة في نفس الخانة المراد تعويضها."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 10, "q": "Three eligible neighbors have values 4, 10 and 13 in the missing column. With uniform weights, what is the estimate?", "opts": ["9", "7", "10", "13"], "ans": 0, "extra": "2", "slides": "16–18", "explain": "المتوسط غير الموزون = (4 + 10 + 13) ÷ 3 = 9."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 11, "q": "A KNN estimate uses the median of donor values 4, 5 and 45. What is imputed?", "opts": ["4", "18", "45", "5"], "ans": 3, "extra": "2", "slides": "16–18", "explain": "المحاضرة بتسمح بالمتوسط أو الوسيط؛ هنا المطلوب القيمة الوسطى بعد الترتيب."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 12, "q": "Replicate readings differ because two instruments use different scales. Which variation is this most directly?", "opts": ["Technical variation", "Evidence that the groups are causal", "A new biological subtype", "A change in the true group labels"], "ans": 0, "extra": "2", "slides": "19–21", "explain": "اختلاف الجهاز مصدر تقني، بعكس الفروق الفعلية بين العينات."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 13, "q": "Min-max scaling maps 12 to 0 and 28 to 1. Where does 16 map?", "opts": ["0.57", "0.75", "0.25", "0.50"], "ans": 2, "extra": "2", "slides": "21–22", "explain": "القيمة = (16 − 12) ÷ (28 − 12) = 0.25."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 14, "q": "Which transformation converts multiplicative ratios into additive differences for positive measurements?", "opts": ["Ordinal label encoding", "Log transformation", "Complete linkage", "Replacing each value by its sign"], "ans": 1, "extra": "2", "slides": "21", "explain": "اللوغاريتم يحوّل نسبة القيم لفرق بين لوغاريتماتها."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 15, "q": "Which normalization strategy is designed to align distributions across samples using ordered values?", "opts": ["Nearest-neighbor imputation", "Quantile normalization", "Centroid reassignment", "Class label encoding"], "ans": 1, "extra": "2", "slides": "21", "explain": "التطبيع الكمي بيوحّد توزيع القيم بحسب ترتيبها بين العينات."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 16, "q": "A known technical batch effect is estimated using a fitted linear model. Which family of preprocessing methods does this illustrate?", "opts": ["Bit-flip mutation", "Single linkage", "Linear-model-based normalization", "Ordinal encoding"], "ans": 2, "extra": "2", "slides": "21", "explain": "النموذج الخطي بيقدّر الأثر التقني عشان نقدر نعدّل القياسات مع مراعاة تصميم الدراسة."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 17, "q": "A feature has mean 30 and standard deviation 5. What is the z-score of 20?", "opts": ["2", "4", "−10", "−2"], "ans": 3, "extra": "2", "slides": "23", "explain": "نطرح المتوسط من القياس ونقسم على الانحراف المعياري: (20 − 30) ÷ 5."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 18, "q": "What remains unchanged when a constant mean is subtracted from every observation?", "opts": ["The original numerical values", "Every z-score becomes zero", "The original mean for all variables", "The standard deviation"], "ans": 3, "extra": "2", "slides": "23", "explain": "التمركز بيحرّك التوزيع كله بنفس المقدار، فيفضل التشتت زي ما هو."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 19, "q": "Two original features are correlated. How do PCA scores differ along distinct principal axes?", "opts": ["Their sample covariance is zero", "They are both copied from the first feature", "They necessarily have equal variance", "Each score equals the target label"], "ans": 0, "extra": "2", "slides": "24–25", "explain": "المحاور الرئيسية متعامدة، ودرجات المركبات المختلفة غير مرتبطة خطيًا على بيانات الملاءمة."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 20, "q": "Three components explain 60%, 25% and 15% of variance. What is the smallest number retaining at least 80%?", "opts": ["0", "1", "3", "2"], "ans": 3, "extra": "2", "slides": "24–26", "explain": "أول مركبتين بيحتفظوا بـ85%؛ المركبة الأولى لوحدها تحت الحد."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 21, "q": "The first bar of a scree plot is much higher than the rest. What does its height describe?", "opts": ["The count of features removed before centering", "The number of missing samples in the first feature", "The class accuracy of the first observation", "The share of variance captured by the first component"], "ans": 3, "extra": "2", "slides": "26", "explain": "ارتفاع العمود بيمثل مقدار أو نسبة التباين اللي بتفسّره المركبة."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 22, "q": "After standardization, two variables tend to move in opposite directions. Which covariance sign is expected?", "opts": ["Always one", "Positive", "Always zero", "Negative"], "ans": 3, "extra": "2", "slides": "27", "explain": "لما واحدة تزيد والتانية تقل في المعتاد، حاصل الانحرافات يميل يكون سالب."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 23, "q": "Eigenpairs from a covariance matrix have eigenvalues 8, 3 and 1. Which vector defines PC1?", "opts": ["The eigenvector paired with 8", "The sum of the three eigenvalues", "The eigenvector paired with 1", "The eigenvector paired with 3"], "ans": 0, "extra": "2", "slides": "27–28", "explain": "المتجه بيحدد الاتجاه، وأكبر قيمة ذاتية بتحدد اتجاه أكتر تباين."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 24, "q": "Four features enter PCA. Before discarding any direction, how large is the covariance matrix?", "opts": ["4 × 4", "4 × 1", "1 × 4", "8 × 8"], "ans": 0, "extra": "2", "slides": "28", "explain": "بنحسب التغاير لكل زوج من الخصائص، فلكل خاصية صف وعمود."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 25, "q": "Under a strict rule that flags absolute z-scores greater than 3, which score is flagged?", "opts": ["−2.8", "0.4", "3.0", "−3.4"], "ans": 3, "extra": "2", "slides": "29–31", "explain": "بنستخدم القيمة المطلقة؛ 3.4 تتخطى الحد، أما 3 بالضبط فلا."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 26, "q": "For Q1 = 10 and Q3 = 18, what is the upper 1.5-IQR fence?", "opts": ["27", "30", "12", "26"], "ans": 1, "extra": "2", "slides": "31", "explain": "المدى الربيعي 8، والحد الأعلى 18 + 1.5 × 8 = 30."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 27, "q": "Which observation would LOF regard as locally unusual?", "opts": ["A point whose label is written in lowercase", "A point closest to the overall sample mean by definition", "A point at the center of a uniformly dense group", "A point in a sparse pocket beside much denser neighbors"], "ans": 3, "extra": "2", "slides": "32", "explain": "LOF بيقارن الكثافة المحلية للنقطة بكثافة جيرانها."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 28, "q": "Two observations have different average distances to their k nearest neighbors. Which one looks more isolated by that criterion?", "opts": ["The one with the larger neighbor distance", "The one with the smaller sample identifier", "The one with the shorter feature names", "The one in the larger file"], "ans": 0, "extra": "2", "slides": "32", "explain": "بُعد أقرب الجيران معناه إن المنطقة حول النقطة أقل ازدحامًا."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 29, "q": "After clustering without labels, what do the assigned group numbers signify?", "opts": ["Ranks of biological severity by definition", "Groups inferred from similarity in the measured data", "Independent evidence of group causation", "Confirmed diagnoses supplied before fitting"], "ans": 1, "extra": "2", "slides": "34–36", "explain": "رقم المجموعة معرّف للتجمّع اللي اكتشفته الخوارزمية، ومعناه محتاج تفسير."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 30, "q": "A heatmap groups conditions that often occur together. What is the immediate use of that grouping?", "opts": ["Estimating a treatment effect without comparison", "Building intuition about comorbidity patterns", "Replacing every diagnosis with a cluster number", "Proving that one condition causes the others"], "ans": 1, "extra": "2", "slides": "37–38", "explain": "نمط التزامن يساعد على فهم البيانات، لكنه وحده ما يثبتش سبب."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 31, "q": "Two previously unrelated samples show very similar profiles. What use of clustering is illustrated if the team proposes a follow-up study?", "opts": ["Automatic correction of batch effects", "Supervised label validation", "Confirmation of causality", "Hypothesis generation"], "ans": 3, "extra": "2", "slides": "39–40", "explain": "التشابه يطرح فرضية تتفحص في دراسة لاحقة."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 32, "q": "Replacing thousands of profiles with a few representative cluster summaries serves which purpose?", "opts": ["Conversion of unsupervised data into verified labels", "Proof that all observations in a group are identical", "Compression and visualization of recurring patterns", "Recovery of every original value without loss"], "ans": 2, "extra": "2", "slides": "41–43", "explain": "المجموعات بتلخّص بنية البيانات وبتسهّل عرض الأنماط المتكررة."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 33, "q": "A team wants only a 2D overview of 50-feature samples. Which transformation fits the visualization goal?", "opts": ["Replace each sample with its identifier", "Assign unique class labels before plotting", "Compute the maximum feature index per row", "Project the samples onto two principal components"], "ans": 3, "extra": "2", "slides": "43–44", "explain": "إسقاط البيانات على بعدين يسمح بعرضها، مع الاحتفاظ بجزء من التباين."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 34, "q": "One sample receives membership weights of 0.7 and 0.3 in two groups. Which description fits?", "opts": ["A hierarchy with three branch levels", "Two Euclidean distances measured in centimeters", "Fuzzy membership in both groups", "Hard assignment to exactly two unrelated classes"], "ans": 2, "extra": "2", "slides": "44–45", "explain": "الانتماء الضبابي يسمح بدرجات عضوية لأكتر من مجموعة."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 35, "q": "In a distance-based dendrogram, A joins B at height 2 and meets C at height 9. What can be read directly?", "opts": ["The horizontal gap measures all pair distances", "A and B merge at a smaller linkage distance", "A has twice as many samples as B", "C has nine measured features"], "ans": 1, "extra": "2", "slides": "46–47", "explain": "ارتفاع نقطة الدمج هو اللي بيوضح مسافة الربط."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 36, "q": "Agglomerative clustering starts with 14 singleton clusters. How many remain after ten pairwise merges?", "opts": ["4", "24", "5", "10"], "ans": 0, "extra": "2", "slides": "48–55", "explain": "كل دمج بين مجموعتين بيقلل العدد بواحد، فالمتبقي 14 − 10."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 37, "q": "Between clusters X and Y the cross-distances are 2, 5 and 9; between X and Z they are 3, 4 and 5. Using single linkage, which pair is closer?", "opts": ["X and Z, at 3", "X and Y, at 9", "X and Y, at 2", "X and Z, at 5"], "ans": 2, "extra": "2", "slides": "55–57", "explain": "الربط الأحادي بياخد أقل مسافة لكل زوج مجموعات، ثم بنختار الأصغر."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 38, "q": "Cross-cluster distances are 2, 4, 6 and 12. What is their complete-linkage distance?", "opts": ["4", "12", "2", "6"], "ans": 1, "extra": "2", "slides": "57–58", "explain": "الربط الكامل بياخد أكبر مسافة بين نقطة من كل مجموعة."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 39, "q": "Four cross-cluster distances are 2, 4, 6 and 12. What is their all-pairs average linkage?", "opts": ["6", "12", "5", "4"], "ans": 0, "extra": "2", "slides": "58", "explain": "مجموع المسافات 24، وعددها أربعة، فالمتوسط 6."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 40, "q": "Under Ward linkage, which candidate merge is preferred?", "opts": ["The greatest pairwise distance between points", "The smallest increase in within-cluster sum of squares", "The smallest alphabetical cluster identifier", "The largest increase in within-cluster sum of squares"], "ans": 1, "extra": "2", "slides": "58", "explain": "طريقة Ward بتختار الدمج اللي يزوّد التشتت الداخلي بأقل قدر."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 41, "q": "Under all-pairs average linkage, clusters of sizes 2 and 3 contribute how many cross-cluster distances?", "opts": ["3", "5", "6", "2"], "ans": 2, "extra": "2", "slides": "58", "explain": "كل نقطة من المجموعة الأولى ليها مسافة مع كل نقطة من الثانية: 2 × 3."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 42, "q": "A merged group contains subclusters of sizes 8 and 2. Under an update weighting each original observation equally, how should their mean distances to a third cluster be combined?", "opts": ["Use weights 8/10 and 2/10", "Keep only the larger mean distance", "Use equal weights of 1/2 and 1/2", "Keep only the smaller mean distance"], "ans": 0, "extra": "2", "slides": "58", "explain": "لما كل نقطة ليها نفس الوزن، المجموعة الأكبر بتساهم بوزن يتناسب مع عدد نقاطها."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 43, "q": "What does a horizontal cut through a dendrogram provide?", "opts": ["The median count of features across samples", "An ordering of genes by expression magnitude", "A proof that every branch is a biological species", "A partition at the chosen level of merging"], "ans": 3, "extra": "2", "slides": "59–62", "explain": "القطع على ارتفاع معيّن بيحوّل الشجرة لمجموعات عند مستوى التشابه ده."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 44, "q": "Which display preserves nested similarity relationships among gene-expression profiles?", "opts": ["A single overall mean", "A hierarchical clustering tree", "An alphabetical sample list", "A histogram of one feature only"], "ans": 1, "extra": "2", "slides": "62", "explain": "الشجرة بتعرض المجموعات المتداخلة، من مجموعات فرعية لحد مستوى أوسع."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 45, "q": "K-means is fitted with K = 3 to unlabeled data. What choice was supplied in advance?", "opts": ["The true label of each observation", "The final coordinates of all three means", "The requested number of clusters", "The number of observations per cluster"], "ans": 2, "extra": "2", "slides": "63–65", "explain": "بنحدّد K قبل التشغيل، أما العضوية والمراكز النهائية فبتتقدّر من البيانات."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 46, "q": "For a fixed assignment in one dimension, points 2, 4 and 9 share one cluster. Which center minimizes their squared distances?", "opts": ["5", "6", "4", "9"], "ans": 0, "extra": "2", "slides": "64–66", "explain": "المتوسط (2 + 4 + 9) ÷ 3 = 5، وهو اللي بيقلّل مجموع مربعات المسافات."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 47, "q": "If a run stops only because its iteration budget expires, what can you conclude?", "opts": ["The budget was reached; assignments may still change", "Every record must coincide with a centroid", "All clusters must contain equal numbers of points", "Its centroids must be globally optimal"], "ans": 0, "extra": "2", "slides": "65–67", "explain": "الحد الأقصى للتكرارات شرط توقف مستقل عن ثبات المراكز."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 48, "q": "From (1, 2) to (4, 6), what are the Euclidean and Manhattan distances, respectively?", "opts": ["7 and 5", "25 and 7", "5 and 25", "5 and 7"], "ans": 3, "extra": "2", "slides": "68", "explain": "فرق الإحداثيات 3 و4؛ الإقليدية جذر 25، ومانهاتن 3 + 4."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 49, "q": "Under correlation distance d = 1 − r, what is d when r = −0.5?", "opts": ["−0.5", "1.5", "0.5", "−1.5"], "ans": 1, "extra": "2", "slides": "68", "explain": "التعويض بيدي 1 − (−0.5) = 1.5."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 50, "q": "For equal-length strings ABCD and AXCY, what is the Hamming distance?", "opts": ["2", "4", "3", "1"], "ans": 0, "extra": "2", "slides": "68", "explain": "الاختلاف في الموضعين التاني والرابع فقط."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 51, "q": "Which distance counts the single insertion needed to change CAT into CART?", "opts": ["Correlation distance of 0", "Hamming distance of 1 on unpadded strings", "Levenshtein distance of 1", "Manhattan distance of 3"], "ans": 2, "extra": "2", "slides": "68", "explain": "مسافة التعديل بتسمح بالإدراج والحذف والاستبدال؛ هنا يكفي إدراج R."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 52, "q": "Training loss decreases while validation loss persistently rises. Which interpretation fits?", "opts": ["Both datasets are being fitted better", "The model is increasingly overfitting", "The learning rate must be exactly zero", "The validation loss is improving"], "ans": 1, "extra": "2", "slides": "70–71", "explain": "الفجوة معناها إن تحسّن الملاءمة لبيانات التدريب لا ينتقل لبيانات التحقق."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 53, "q": "Training and validation accuracies are both poor and their losses stay high. What issue is most consistent with that pattern?", "opts": ["A perfect training fit", "A large train-only advantage", "A verified optimum with zero error", "Underfitting"], "ans": 3, "extra": "2", "slides": "71", "explain": "النموذج مش ملتقط النمط على التدريب نفسه، وده يتوافق مع ضعف الملاءمة."},
+  {"lec": "تجهيز البيانات والتجميع", "n": 54, "q": "Two classifiers both get 8 of 10 labels correct. Which conclusion follows about a probability-sensitive loss?", "opts": ["The classifier with larger weights must win", "Their losses must be identical", "Their losses can differ despite equal accuracy", "Both losses must be exactly 0.2"], "ans": 2, "extra": "2", "slides": "71", "explain": "الدقة بتعدّ القرارات الصحيحة، بينما الخسارة ممكن تتأثر بدرجة الثقة في كل توقع."},
+  {"lec": "تمارين K-Means", "n": 1, "q": "In the six-point worked example, the instructions specify the first two records as initial centers. Which pair must be used?", "opts": ["C1 = (182, 72), C2 = (179, 68)", "C1 = (188, 77), C2 = (168, 60)", "C1 = (169, 58), C2 = (183.5, 72.25)", "C1 = (185, 72), C2 = (170, 56)"], "ans": 3, "extra": "2b", "slides": "2–3", "explain": "في المثال ده اختيار المركزين محدد بترتيب السجلات قبل أي حساب للمتوسط."},
+  {"lec": "تمارين K-Means", "n": 2, "q": "In the first pass, how far is (182, 72) from the initial center (185, 72)?", "opts": ["6", "9", "0", "3"], "ans": 3, "extra": "2b", "slides": "3–4", "explain": "الفرق الرأسي صفر؛ المسافة المطلقة على المحور الأول تساوي 3."},
+  {"lec": "تمارين K-Means", "n": 3, "q": "With centers (185, 72) and (170, 56), which distances place (179, 68) in cluster 1?", "opts": ["√34 and 3", "√52 and 15", "√20 and √433", "15 and √52"], "ans": 1, "extra": "2b", "slides": "3–4", "explain": "فرق الإحداثيات مع الأول 6 و4، ومع التاني 9 و12؛ المسافة الأولى أصغر."},
+  {"lec": "تمارين K-Means", "n": 4, "q": "The two members of cluster 2 are (170, 56) and (168, 60). Which center replaces (170, 56)?", "opts": ["(169, 58)", "(169, 60)", "(338, 116)", "(170, 58)"], "ans": 0, "extra": "2b", "slides": "4–5", "explain": "متوسط أول إحداثي 169 ومتوسط التاني 58."},
+  {"lec": "تمارين K-Means", "n": 5, "q": "Why are (170, 56) and (168, 60) equally far from their updated center (169, 58)?", "opts": ["The two records have identical coordinates", "Their distance to cluster 1 is zero", "That center is the midpoint of the two records", "Every K-means cluster has equal member distances"], "ans": 2, "extra": "2b", "slides": "5–6", "explain": "الفرق في الاتجاهين متعاكس، لكن مربعات الفروق متساوية؛ المسافة جذر 5 لكل نقطة."},
+  {"lec": "تمارين K-Means", "n": 6, "q": "The six-point example keeps the same two groups on the second pass. What would one further mean update produce?", "opts": ["The two starting records as centers", "The same two centers", "The overall mean for both groups", "A separate group for each record"], "ans": 1, "extra": "2b", "slides": "6–7", "explain": "عضوية كل مجموعة ثبتت، فمتوسط إحداثياتها ثابت."},
+  {"lec": "تمارين K-Means", "n": 7, "q": "In the seven-record exercise, how do the initial distances of R3 = (3, 4) compare for C1 = (1.5, 2) and C2 = (3.5, 5)?", "opts": ["2.50 to C1 and about 1.12 to C2", "1.12 to C1 and 2.50 to C2", "1.12 to both centers", "2.50 to both centers"], "ans": 0, "extra": "2b", "slides": "8", "explain": "المسافتان جذر 6.25 وجذر 1.25؛ يبقى R3 في التانية."},
+  {"lec": "تمارين K-Means", "n": 8, "q": "After the first pass, R1 = (1, 1) and R2 = (1.5, 2) form the first group. Which center is used next?", "opts": ["(1.25, 1.5)", "(1.25, 2)", "(2.5, 3)", "(1.5, 2)"], "ans": 0, "extra": "2b", "slides": "8", "explain": "بناخد متوسط كل إحداثي لوحده على النقطتين."},
+  {"lec": "تمارين K-Means", "n": 9, "q": "The second group has (3,4), (5,7), (3.5,5), (4.5,5) and (3.5,4.5). Which mean is correct?", "opts": ["(3.5, 5.0)", "(4.0, 5.5)", "(3.9, 5.1)", "(19.5, 25.5)"], "ans": 2, "extra": "2b", "slides": "8", "explain": "مجموع العمودين 19.5 و25.5؛ بقسمة كل واحد على 5 نجيب المركز."},
+  {"lec": "تمارين K-Means", "n": 10, "q": "R5 = (3.5, 5) was once a center. Its new centers are (1.25, 1.5) and (3.9, 5.1). What happens to R5?", "opts": ["It switches to cluster 1 at distance 0.41", "It stays in cluster 2 at distance about 0.41", "It must be removed because its distance changed", "It stays in cluster 2 at distance zero"], "ans": 1, "extra": "2b", "slides": "8", "explain": "المسافة للمركز التاني جذر 0.17، وهي أصغر من المسافة للأول اللي حوالي 4.16."},
+  {"lec": "التحسين وGradient Descent", "n": 1, "q": "A model must minimize error subject to a memory limit. Which part is the constraint?", "opts": ["The best observed validation score", "The error being minimized", "The adjustable weight vector", "The maximum permitted memory"], "ans": 3, "extra": "3", "slides": "2", "explain": "الحد المفروض على الحل هو القيد، أما الخطأ فهو الهدف اللي بنقلّله."},
+  {"lec": "التحسين وGradient Descent", "n": 2, "q": "A search maximizes a score under x ≤ 4. Candidates (x, score) are (2, 8), (4, 11) and (5, 15). Which is optimal among them?", "opts": ["All three candidates", "(4, 11)", "(5, 15)", "(2, 8)"], "ans": 1, "extra": "3", "slides": "2", "explain": "نستبعد المرشح المخالف للقيد حتى لو درجته أعلى؛ 11 أفضل درجة بين الحلول المسموحة."},
+  {"lec": "التحسين وGradient Descent", "n": 3, "q": "A linear model updates its slope and intercept to reduce prediction error. What does optimization change here?", "opts": ["The meaning of the units", "Target measurements", "The number of input observations", "Model parameters"], "ans": 3, "extra": "3", "slides": "3–4", "explain": "الميل والثابت معاملات قابلة للتعلّم، وبتتعدّل لتحسين التوقع."},
+  {"lec": "التحسين وGradient Descent", "n": 4, "q": "For m = 2, residuals are 2 and −4. Under J = Σ(error²)/(2m), what is J?", "opts": ["3", "20", "5", "10"], "ans": 2, "extra": "3", "slides": "4", "explain": "مجموع المربعات 4 + 16 = 20، والمقام 2 × 2 = 4."},
+  {"lec": "التحسين وGradient Descent", "n": 5, "q": "The mean of three per-observation losses 2, 4 and 9 is used as the overall cost. What is this cost?", "opts": ["15", "5", "9", "4"], "ans": 1, "extra": "3", "slides": "4–5", "explain": "في التعريف المذكور بالسؤال التكلفة هي المتوسط: 15 ÷ 3."},
+  {"lec": "التحسين وGradient Descent", "n": 6, "q": "An optimizer learns weights while a researcher sets the number of layers. Which item is a hyperparameter?", "opts": ["The learned first-layer weights", "The learned output bias", "The preselected layer count", "The learned final-layer weights"], "ans": 2, "extra": "3", "slides": "6–7", "explain": "عدد الطبقات من إعدادات التدريب؛ الأوزان والانحيازات تُقدّر من البيانات."},
+  {"lec": "التحسين وGradient Descent", "n": 7, "q": "Which pairing distinguishes model training from hyperparameter tuning?", "opts": ["Set all weights before training; learn the number of samples", "Use test labels to set every weight; skip validation", "Fit the learning rate as the response; drop the weights", "Fit weights on training data; compare configurations using validation"], "ans": 3, "extra": "3", "slides": "6–8", "explain": "التدريب بيقدّر المعاملات داخل الإعداد المختار، وضبط الإعدادات بيقارن أداء بدائل."},
+  {"lec": "التحسين وGradient Descent", "n": 8, "q": "With w = 5, gradient = 3 and learning rate = 0.2, what is one gradient-descent update?", "opts": ["2.0", "5.6", "4.4", "4.8"], "ans": 2, "extra": "3", "slides": "8، 11", "explain": "قاعدة النزول: الوزن الجديد = 5 − 0.2 × 3."},
+  {"lec": "التحسين وGradient Descent", "n": 9, "q": "At the same gradient, the learning rate changes from 0.01 to 0.05. What happens to the size of that update?", "opts": ["It becomes one fifth as large", "It becomes five times as large", "Its direction necessarily reverses", "It remains unchanged"], "ans": 1, "extra": "3", "slides": "8، 11", "explain": "طالما التدرّج ثابت، مقدار الخطوة يتناسب طرديًا مع معدل التعلّم."},
+  {"lec": "التحسين وGradient Descent", "n": 10, "q": "Four values of K and three preprocessing settings form a finite grid. How many combinations does exhaustive search evaluate?", "opts": ["64", "7", "4", "12"], "ans": 3, "extra": "3", "slides": "9–10", "explain": "البحث الشامل يجرّب كل زوج من الاختيارات: 4 × 3."},
+  {"lec": "التحسين وGradient Descent", "n": 11, "q": "What does an exhaustive search over K = 2, 3 and 4 establish if K = 3 has the best measured score?", "opts": ["K = 3 proves there are three biological classes", "K = 3 wins among these tested settings", "Every initial clustering has the same score", "K = 3 wins over every possible integer"], "ans": 1, "extra": "3", "slides": "10", "explain": "الاستنتاج مرتبط بالمجال اللي اتجرّب وبمعيار التقييم."},
+  {"lec": "التحسين وGradient Descent", "n": 12, "q": "A point has a lower loss than all nearby points, but a distant point has still lower loss. What is the first point?", "opts": ["A local minimum that is not global", "A guarantee of zero training loss", "A global minimum by definition", "A local maximum of the loss"], "ans": 0, "extra": "3", "slides": "11–13", "explain": "المقارنة المحلية ناجحة، لكن فيه حل بعيد أحسن على المجال كله."},
+  {"lec": "التحسين وGradient Descent", "n": 13, "q": "On 120 examples, how many updates occur in one epoch for full batch, single-example SGD and mini-batch size 20, respectively?", "opts": ["120, 6, 1", "1, 120, 6", "1, 6, 120", "6, 120, 1"], "ans": 1, "extra": "3", "slides": "12، 14–15", "explain": "الباتش الكامل تحديث واحد، وSGD تحديث لكل صف، والميني باتش 120 ÷ 20."},
+  {"lec": "التحسين وGradient Descent", "n": 14, "q": "With 103 examples and batch size 20, keeping the final incomplete batch, how many updates are made per epoch?", "opts": ["20", "103", "6", "5"], "ans": 2, "extra": "3", "slides": "14–15", "explain": "خمس دفعات كاملة ودفعة أخيرة فيها 3 أمثلة."},
+  {"lec": "التحسين وGradient Descent", "n": 15, "q": "A run makes 24 mini-batch updates per epoch. After five complete epochs, how many parameter updates were made?", "opts": ["5", "29", "24", "120"], "ans": 3, "extra": "3", "slides": "14–16", "explain": "عدد التحديثات الكلي = عدد الدفعات في الدورة × عدد الدورات."},
+  {"lec": "التحسين وGradient Descent", "n": 16, "q": "Why can single-example SGD have a jagged loss trajectory even with a fixed learning rate?", "opts": ["Every single-example gradient equals the full gradient", "The learning rate must secretly be zero", "Successive examples can give different gradient directions", "The objective is necessarily changing at every step"], "ans": 2, "extra": "3", "slides": "16–17", "explain": "كل عينة بتدي تقدير جزئي للتدرّج، فممكن خطوات متتالية تميل لاتجاهات مختلفة."},
+  {"lec": "التحسين وGradient Descent", "n": 17, "q": "Which comparison can you make from batch size alone, without assuming specific hardware or convergence speed?", "opts": ["Updates per epoch for a fixed dataset and batching rule", "Which run reaches a target loss first", "Exact training time in seconds", "The final accuracy on unseen data"], "ans": 0, "extra": "3", "slides": "16–18", "explain": "عدد التحديثات يتحسب من التقسيم؛ زمن التنفيذ وسرعة التقارب بيعتمدوا على عوامل تانية."},
+  {"lec": "التحسين وGradient Descent", "n": 18, "q": "The entire dataset will not fit in memory, but 64 examples fit comfortably. Which update scheme uses those 64 together?", "opts": ["Mini-batch gradient descent with batch size 64", "Full-batch gradient descent on all rows", "Single-example SGD with 64 simultaneous independent models", "Exhaustive search over all subsets"], "ans": 0, "extra": "3", "slides": "18", "explain": "الميني باتش بيحسب التدرّج لدفعة واحدة في الذاكرة ثم يحدّث المعاملات."},
+  {"lec": "التحسين وGradient Descent", "n": 19, "q": "Candidate hyperparameter sets are ranked by validation accuracy before descendants are produced. What acts as fitness?", "opts": ["Validation accuracy of each candidate", "The candidate's position in the list", "The number of identical filenames", "The order in which models were loaded"], "ans": 0, "extra": "3", "slides": "19–21", "explain": "الـfitness هنا هو المعيار اللي بنقيّم بيه كل إعداد قبل الانتقاء."},
+  {"lec": "التحسين وGradient Descent", "n": 20, "q": "Why might a population search escape a poor local region?", "opts": ["Candidates can explore different regions of the search space", "Every generation proves the global optimum", "The method checks every solution in order", "All descendants must improve on both parents"], "ans": 0, "extra": "3", "slides": "21–22", "explain": "تنوع الحلول بيسمح باستكشاف أماكن مختلفة من غير ضمان الوصول للأفضل عالميًا."},
+  {"lec": "التحسين وGradient Descent", "n": 21, "q": "What makes a method a metaheuristic in the lecture's classification?", "opts": ["A general search framework adaptable to multiple problems", "A guarantee of the exact global optimum", "A closed-form solution for one fixed dataset", "A particular fitted vector of regression weights"], "ans": 0, "extra": "3", "slides": "22–23", "explain": "الميتاهيوريستك إطار بحث عام بيتكيّف مع دوال ومشاكل مختلفة."},
+  {"lec": "التحسين وGradient Descent", "n": 22, "q": "Which pair belongs to the evolutionary family on the lecture's classification slide?", "opts": ["Ant colony and whale optimization", "Genetic algorithm and genetic programming", "Simulated annealing and charged system search", "Teaching-learning and exchange market algorithms"], "ans": 1, "extra": "3", "slides": "23", "explain": "GA وGP في العائلة التطورية. كل زوج من البدائل بيمثل عائلة تانية في الرسم."},
+  {"lec": "التحسين وGradient Descent", "n": 23, "q": "Which pairing matches a method to the family shown in the lecture?", "opts": ["Exchange market algorithm — swarm-based", "Genetic programming — physics-based", "Ant colony — human-based", "Simulated annealing — physics-based"], "ans": 3, "extra": "3", "slides": "23", "explain": "التلدين المحاكى مستوحى من عملية فيزيائية، ومستعمرة النمل من سلوك الأسراب."},
+  {"lec": "التحسين وGradient Descent", "n": 24, "q": "Which pair maps the lecture's swarm-inspired and human-inspired examples correctly?", "opts": ["Whale optimization — swarm; teaching-learning — human", "Whale optimization — evolution; teaching-learning — physics", "Whale optimization — physics; teaching-learning — swarm", "Whale optimization — human; teaching-learning — evolution"], "ans": 0, "extra": "3", "slides": "23", "explain": "الرسم بيصنّف الحوت في خوارزميات الأسراب، وTLBO في الخوارزميات المستوحاة من البشر."},
+  {"lec": "التحسين وGradient Descent", "n": 25, "q": "To compare batch, stochastic and mini-batch training fairly on linear regression, what should stay fixed?", "opts": ["A different target variable for each method", "A different test set for every update", "The dataset split, model and evaluation objective", "A different loss definition for each run"], "ans": 2, "extra": "3", "slides": "24", "explain": "تثبيت البيانات والنموذج وطريقة القياس بيساعدنا نعزل أثر طريقة حساب التدرّج."},
+  {"lec": "Genetic Algorithms", "n": 1, "q": "A search evaluates promising candidates rather than enumerating every candidate. Which description fits a GA?", "opts": ["A closed-form linear solver", "A population-based heuristic search", "A deterministic proof of optimality", "An exhaustive enumeration by definition"], "ans": 1, "extra": "4", "slides": "2–3", "explain": "الـGA بيستخدم الانتقاء والتغيّر لتوجيه البحث بين حلول مرشحة."},
+  {"lec": "Genetic Algorithms", "n": 2, "q": "Immediately after constructing candidate chromosomes, what information is needed for fitness-based selection?", "opts": ["A confirmed global optimum", "A crossover point for every possible pair", "A fitness score for each candidate", "The final generation number for every candidate"], "ans": 2, "extra": "4", "slides": "3", "explain": "لازم نقيّم المرشحين الأول عشان الاختيار يعتمد على جودتهم."},
+  {"lec": "Genetic Algorithms", "n": 3, "q": "For x = (4, −2, 7, 5, 11, 1), what does w = (1, 0, 0, 0, 0, 0) predict in the lecture's weighted sum?", "opts": ["44.1", "4", "26", "1"], "ans": 1, "extra": "4", "slides": "4–5", "explain": "بنضرب كل مدخل في وزنه ونجمع؛ هنا أول مدخل بس وزنه واحد."},
+  {"lec": "Genetic Algorithms", "n": 4, "q": "The target is 44.1. Among predictions 110.3, 100.1 and 13.9, which has the smallest absolute error?", "opts": ["110.3, with error 66.2", "13.9, with error −30.2", "100.1, with error 56.0", "13.9, with error 30.2"], "ans": 3, "extra": "4", "slides": "5–8", "explain": "الخطأ المطلق غير سالب؛ 30.2 أقل من 56 و66.2."},
+  {"lec": "Genetic Algorithms", "n": 5, "q": "In the six-weight model, which object represents one chromosome?", "opts": ["One weight shared by all individuals", "A complete ordered vector of six weights", "The entire collection of candidate models", "One training observation's target value"], "ans": 1, "extra": "4", "slides": "9–11", "explain": "الوزن الواحد جين، وتجميعة الأوزان الستة حل مرشح كامل."},
+  {"lec": "Genetic Algorithms", "n": 6, "q": "A population has six candidate models with six weight genes each. How many stored gene entries are there?", "opts": ["12", "36", "64", "6"], "ans": 1, "extra": "4", "slides": "12–13", "explain": "كل صف فرد وكل عمود وزن؛ عدد الخانات 6 × 6."},
+  {"lec": "Genetic Algorithms", "n": 7, "q": "A positive error is minimized, but the selection rule favors larger fitness. Which fitness preserves the intended ranking?", "opts": ["2 × error", "error²", "√error", "1/error"], "ans": 3, "extra": "4", "slides": "14–15", "explain": "لما الخطأ الموجب يقلّ، مقلوبه يزيد، فصاحب الخطأ الأصغر يكسب الترتيب."},
+  {"lec": "Genetic Algorithms", "n": 8, "q": "With target 44.1 and prediction 100.1, what fitness does 1/absolute error give, approximately?", "opts": ["56.0", "1.786", "0.0179", "0.00999"], "ans": 2, "extra": "4", "slides": "15–19", "explain": "الخطأ = 56؛ المقلوب 1 ÷ 56 ≈ 0.0179."},
+  {"lec": "Genetic Algorithms", "n": 9, "q": "What happens to the literal expression 1/absolute error when a prediction exactly matches its target?", "opts": ["It returns fitness exactly one", "It returns the population average", "It divides by zero and needs explicit handling", "It returns fitness zero"], "ans": 2, "extra": "4", "slides": "15–19", "explain": "عند التطابق الخطأ صفر، فالتعبير نفسه غير معرّف؛ ممكن البرنامج يتعامل مع التطابق كحل نهائي."},
+  {"lec": "Genetic Algorithms", "n": 10, "q": "Fitness values are 0.015, 0.018, 0.033, 0.012, 0.040 and 0.024. Under top-three selection, which row numbers survive?", "opts": ["1, 2, 4", "5, 2, 1", "3, 4, 6", "5, 3, 6"], "ans": 3, "extra": "4", "slides": "20–24", "explain": "أعلى القيم بالترتيب 0.040 ثم 0.033 ثم 0.024؛ صفوفها 5 و3 و6."},
+  {"lec": "Genetic Algorithms", "n": 11, "q": "Real-valued parents are (1,2,3,4,5,6) and (7,8,9,10,11,12). A child takes the first three genes from parent 1. Which result uses one-point crossover?", "opts": ["1, 2, 3, 10, 11, 12", "1, 2, 9, 10, 11, 6", "1, 8, 3, 10, 5, 12", "7, 2, 3, 4, 5, 12"], "ans": 0, "extra": "4", "slides": "25–28", "explain": "بعد نقطة القص بنكمّل بكل الذيل من الأب التاني، مع الحفاظ على الترتيب."},
+  {"lec": "Genetic Algorithms", "n": 12, "q": "The illustrated real-valued mutation halves a selected gene of value 4.8. What is its new value?", "opts": ["9.6", "2.4", "0.48", "4.3"], "ans": 1, "extra": "4", "slides": "29–31", "explain": "قاعدة الطفرة في الرسم بتقسم الجين المحدد على 2."},
+  {"lec": "Genetic Algorithms", "n": 13, "q": "A numeric child copies a prefix from one parent and a suffix from another, then one weight changes. Which operations occurred in order?", "opts": ["Fitness evaluation, then ranking", "Crossover, then mutation", "Mutation, then initialization", "Selection, then fitness scaling"], "ans": 1, "extra": "4", "slides": "32–35", "explain": "تبادل المقاطع هو العبور، وتغيير قيمة منفردة بعده هو الطفرة."},
+  {"lec": "Genetic Algorithms", "n": 14, "q": "Six slots are available and the best three old individuals are copied unchanged. How many offspring slots remain?", "opts": ["3", "9", "0", "6"], "ans": 0, "extra": "4", "slides": "36–39", "explain": "حجم الجيل ثابت؛ 6 خانات ناقص 3 للآباء يسيب 3 للأبناء."},
+  {"lec": "Genetic Algorithms", "n": 15, "q": "All new offspring are worse than last generation's best. If that best individual was copied unchanged, what happens to the best fitness under the same scoring rule?", "opts": ["It necessarily increases", "It must drop to the offspring average", "It stays at the previous best value", "It becomes undefined"], "ans": 2, "extra": "4", "slides": "38–42", "explain": "الاحتفاظ بأفضل فرد بيحفظ أفضل نتيجة لما كل الأبناء أضعف."},
+  {"lec": "Genetic Algorithms", "n": 16, "q": "A new individual predicts 44.4 against target 44.1. Under reciprocal absolute error, what is its fitness?", "opts": ["About 0.033", "About 3.333", "About 0.003", "About 0.300"], "ans": 1, "extra": "4", "slides": "40–43", "explain": "الخطأ 0.3، فدرجة الملاءمة 1 ÷ 0.3 ≈ 3.333."},
+  {"lec": "Genetic Algorithms", "n": 17, "q": "When constructing generation 2, which set should be ranked to choose the next parents?", "opts": ["All binary strings irrespective of encoding", "Only the original six parents before any offspring", "Only offspring that have never been evaluated", "The evaluated individuals in generation 1"], "ans": 3, "extra": "4", "slides": "43–48", "explain": "بعد تكوين كل جيل بنقيّم أفراده الحاليين ونختار الآباء للدورة التالية."},
+  {"lec": "Genetic Algorithms", "n": 18, "q": "A target is 44.1. Two new candidates predict 42.8 and 47.25. Which ranks higher under reciprocal absolute error?", "opts": ["47.25, because its prediction is the larger number", "They tie because both are near the target", "42.8, because 1.3 is the smaller error", "47.25, because its absolute error is 1.3"], "ans": 2, "extra": "4", "slides": "48–50", "explain": "أخطاء التوقعين 1.3 و3.15؛ مقلوب الأصغر أكبر."},
+  {"lec": "Genetic Algorithms", "n": 19, "q": "Training stops when the best score fails to improve for ten generations. What stopping condition is this?", "opts": ["A stagnation limit", "A minimum population size", "A mandatory crossover threshold", "A guarantee of global optimality"], "ans": 0, "extra": "4", "slides": "51", "explain": "بنتابع أفضل درجة عبر الأجيال؛ ثباتها للمدة المحددة بيحقق شرط التوقف."},
+  {"lec": "Genetic Algorithms", "n": 20, "q": "A GA stops after 500 evaluations even though its best score still improves. What explains this?", "opts": ["Every feasible solution was checked", "Its best score stopped changing", "It reached its evaluation budget", "Its population became empty"], "ans": 2, "extra": "4", "slides": "51", "explain": "ميزانية التقييمات حدّ مستقل، زي حدود الوقت أو الذاكرة."},
+  {"lec": "Genetic Algorithms", "n": 21, "q": "A GA stops when either fitness reaches 65 or time reaches 10 seconds. At 8 seconds the best fitness is 65. What happens?", "opts": ["It stops because the fitness target was reached", "It must continue for two more seconds", "It stops only if all individuals score 65", "It resets the target to the average fitness"], "ans": 0, "extra": "4", "slides": "51", "explain": "الشرطين مربوطين بـ«أو»، فتحقيق واحد منهم كفاية."},
+  {"lec": "Genetic Algorithms", "n": 22, "q": "With unsigned binary encoding and fitness x², what fitness belongs to 01101?", "opts": ["25", "13", "196", "169"], "ans": 3, "extra": "4", "slides": "52", "explain": "01101 قيمته 8 + 4 + 1 = 13، ومربعه 169."},
+  {"lec": "Genetic Algorithms", "n": 23, "q": "Four candidates have fitness 400, 169, 784 and 4. What is the roulette selection probability for the second?", "opts": ["169/1357", "169/784", "400/1357", "1/169"], "ans": 0, "extra": "4", "slides": "53", "explain": "بنقسم درجة الفرد التاني على مجموع الدرجات الأربعة، وهو 1357."},
+  {"lec": "Genetic Algorithms", "n": 24, "q": "If every positive fitness value is doubled, how do roulette-wheel probabilities change?", "opts": ["Every probability doubles", "They remain the same", "The best parent's chance becomes one", "The weakest parent's chance becomes zero"], "ans": 1, "extra": "4", "slides": "53", "explain": "البسط والمقام بيتضاعفوا بنفس النسبة."},
+  {"lec": "Genetic Algorithms", "n": 25, "q": "Why can crossing 11100 and 10100 after bit 2 leave both children identical to their respective parents?", "opts": ["Both parent prefixes are identical", "Crossover always flips the last bit", "Both parent suffixes are 100", "The parents have equal decimal values"], "ans": 2, "extra": "4", "slides": "53–54", "explain": "لما نبدّل ذيلين متطابقين مافيش بت هيتغيّر."},
+  {"lec": "Genetic Algorithms", "n": 26, "q": "A mutation changes 11100 into 11000. Which bit was flipped, counting from the left starting at 1?", "opts": ["Third", "Fourth", "Fifth", "Second"], "ans": 0, "extra": "4", "slides": "54–55", "explain": "بالمقارنة خانة بخانة، التغيير في الخانة التالتة من الشمال من 1 إلى 0."},
+  {"lec": "Genetic Algorithms", "n": 27, "q": "After retaining 11100 and producing 11000, which has higher fitness for f(x) = x²?", "opts": ["11100, since 784 exceeds 576", "They tie because both contain five bits", "11000, because mutation always improves fitness", "11000, since 576 exceeds 784"], "ans": 0, "extra": "4", "slides": "55", "explain": "قيمتا الفردين 28 و24؛ ابنه ممكن يطلع أضعف بعد الطفرة."},
+  {"lec": "Genetic Algorithms", "n": 28, "q": "In the code, population[i, :] is passed to the fitness routine. What does this slice contain?", "opts": ["All genes of individual i", "Only the chosen parents", "All fitness values in generation i", "Gene i from every individual"], "ans": 0, "extra": "4", "slides": "56–60", "explain": "الصف بيمثل فرد واحد، والنقطتان بتختار كل أعمدته."},
+  {"lec": "Genetic Algorithms", "n": 29, "q": "After picking the maximum fitness, the code marks its entry −1 before selecting another parent. Why does this work for its positive fitness scores?", "opts": ["It recomputes all model predictions", "It halves the number of input features", "It mutates the selected chromosome's genes", "It prevents choosing the same row again in that pass"], "ans": 3, "extra": "4", "slides": "56–60", "explain": "القيمة المؤقتة أقل من أي درجة صالحة، فينتقل الاختيار للفرد التالي."},
+  {"lec": "Genetic Algorithms", "n": 30, "q": "In the code, gene index 4 is divided by 3. A value of 4.8 will become what value at what position?", "opts": ["1.6 in the fourth position", "2.4 in the fourth position", "2.4 in the fifth position", "1.6 in the fifth position"], "ans": 3, "extra": "4", "slides": "56–60", "explain": "الفهرسة تبدأ من صفر، فـindex 4 هو الخامس. وهنا قاعدة الكود 4.8 ÷ 3."},
+  {"lec": "Genetic Algorithms", "n": 31, "q": "A Python loop says for iteration in range(10). How many passes does the GA loop make?", "opts": ["9", "10", "6", "11"], "ans": 1, "extra": "4", "slides": "56–60", "explain": "القيم من صفر لحد 9، يعني عشر دورات."},
+  {"lec": "Genetic Algorithms", "n": 32, "q": "For the exercise f(x) = 2x + 3, what is the fitness of unsigned 10100?", "opts": ["23", "400", "40", "43"], "ans": 3, "extra": "4", "slides": "61", "explain": "10100 تمثّل 20؛ التعويض بدالة التمرين بيدي 2 × 20 + 3."},
+  {"lec": "Genetic Algorithms", "n": 33, "q": "Four candidates encode x = 20, 13, 28 and 2 under f(x) = 2x + 3. What is their total fitness?", "opts": ["1357", "63", "138", "126"], "ans": 2, "extra": "4", "slides": "61", "explain": "درجاتهم 43 و29 و59 و7؛ مجموعهم 138."},
+  {"lec": "Genetic Algorithms", "n": 34, "q": "For unsigned five-bit x, which chromosome attains the maximum of f(x) = 2x + 3?", "opts": ["11111 with fitness 65", "11111 with fitness 63", "11110 with fitness 65", "10000 with fitness 35"], "ans": 0, "extra": "4", "slides": "61", "explain": "أكبر قيمة ممكنة 31، والدالة متزايدة، فالقيمة القصوى 65."}
 ];// ══════════════════════════════════════════════════════
 //  STATE
 // ══════════════════════════════════════════════════════
 let quizMode      = 'inorder';
-const setModes    = { quiz: 'inorder', banks: 'inorder' };   // mode chosen in each home card
+const setModes    = { extra: 'inorder', quiz: 'inorder', banks: 'inorder' };   // mode chosen in each home card
 let currentSet    = 'quiz';   // which card started the running quiz
 let lastSet       = 'quiz';   // for «Try Again»
 
 // 'all' → all 65 questions | L1..L5 → that topic
 function groupQuestions(val) {
   const lecMap = { 'L1': 'Preprocessing', 'L2': 'Clustering', 'L3': 'PCA/KNN/Models', 'L4': 'Optimization', 'L5': 'Genetic Algorithms' };
-  if (val === 'all')   return QUESTIONS.filter(q => !q.bank);
+  if (val === 'extra') return QUESTIONS.filter(q => q.extra);
+  if (val.startsWith('E')) return QUESTIONS.filter(q => q.extra === val.slice(1));
+  if (val === 'all') return QUESTIONS.filter(q => !q.bank && !q.extra);
   if (val === 'banks') return QUESTIONS.filter(q => q.bank);
   if (val === 'B-mid')   return QUESTIONS.filter(q => q.bank && q.src === 'mid');
   if (val === 'B-final') return QUESTIONS.filter(q => q.bank && q.src === 'final');
-  return QUESTIONS.filter(q => !q.bank && q.lec === lecMap[val]);
-  return QUESTIONS.filter(q => q.lec === lecMap[val]);
+  return QUESTIONS.filter(q => !q.bank && !q.extra && q.lec === lecMap[val]);
+
+}
+
+const EXTRA_LECTURES = {"1": "المحاضرة الأولى", "2": "المحاضرة التانية", "2b": "ملحق المحاضرة التانية", "3": "المحاضرة التالتة", "4": "المحاضرة الرابعة"};
+function updateExtraCount() {
+  const value = document.getElementById('sel_extra').value;
+  document.getElementById('extraStartCount').textContent = groupQuestions(value).length;
+}
+function extraSource(q) {
+  const item = QUESTIONS[q.originalIdx];
+  if (!item || !item.extra) return '';
+  return EXTRA_LECTURES[item.extra] + ' · سلايد ' + item.slides;
+}
+function extraExplanation(q) {
+  const item = QUESTIONS[q.originalIdx];
+  if (!item || !item.extra) return '';
+  return '<div class="extra-expl" lang="ar" dir="rtl">' + item.explain + '</div>';
+}
+function updateSetBanner() {
+  const banner = document.getElementById('quizBanner');
+  if (!banner) return;
+  const sets = {
+    quiz: ['📘 الكويزين اللي امتحناهم الترم دا', '#4338ca', '#818cf8'],
+    banks: ['📚 بنوك السنة اللي فاتت', '#0f766e', '#14b8a6'],
+    extra: ['اسألة زيادة', '#674785', '#916bb4']
+  };
+  const [title, start, end] = sets[currentSet] || sets.quiz;
+  banner.textContent = title + ' — ' + quizQuestions.length + ' سؤال';
+  banner.style.background = 'linear-gradient(135deg,' + start + ',' + end + ')';
 }
 
 function inSet(idx, set) {
-  return set === 'banks' ? !!QUESTIONS[idx].bank : !QUESTIONS[idx].bank;
+  const q = QUESTIONS[idx];
+  return !!q && (q.extra ? 'extra' : q.bank ? 'banks' : 'quiz') === set;
 }
 
 let quizQuestions = [];
@@ -3679,11 +3888,10 @@ function initLocalStorage() {
 
 function updateHomeLabels() {
   ['quiz', 'banks'].forEach(function (set) {
-    const isBank = set === 'banks';
     const wrongLabel = document.getElementById('wrongCount_' + set);
-    if (wrongLabel) wrongLabel.innerHTML = `أخطائك السابقة <bdi dir="ltr">(${Array.from(allTimeWrong).filter(idx => !!QUESTIONS[idx] && !!QUESTIONS[idx].bank === isBank).length} أسئلة)</bdi>`;
+    if (wrongLabel) wrongLabel.innerHTML = `أخطائك السابقة <bdi dir="ltr">(${Array.from(allTimeWrong).filter(idx => inSet(idx, set)).length} أسئلة)</bdi>`;
     const flaggedLabel = document.getElementById('flaggedCount_' + set);
-    if (flaggedLabel) flaggedLabel.innerHTML = `الأسئلة المميزة <bdi dir="ltr">(${flaggedQuestions.filter(idx => !!QUESTIONS[idx] && !!QUESTIONS[idx].bank === isBank).length} أسئلة)</bdi>`;
+    if (flaggedLabel) flaggedLabel.innerHTML = `الأسئلة المميزة <bdi dir="ltr">(${flaggedQuestions.filter(idx => inSet(idx, set)).length} أسئلة)</bdi>`;
   });
 
   // Update high score in stats row
@@ -3715,6 +3923,8 @@ function saveProgress() {
   if (quizQuestions.length > 0) {
     const progress = {
       quizMode: quizMode,
+      currentSet: currentSet,
+      selection: document.getElementById('sel_' + currentSet)?.value,
       currentIdx: 0,
       score: score,
       wrongCount: wrongCount,
@@ -3751,6 +3961,16 @@ function resumeQuiz() {
     const progress = JSON.parse(saved);
     quizMode = progress.quizMode;
     quizQuestions = progress.quizQuestions;
+    const first = QUESTIONS[quizQuestions[0]?.originalIdx];
+    currentSet = lastSet = progress.currentSet || (first?.extra ? 'extra' : first?.bank ? 'banks' : 'quiz');
+    const selection = document.getElementById('sel_' + currentSet);
+    if (selection && progress.selection) selection.value = progress.selection;
+    pickMode(quizMode, currentSet);
+    if (currentSet === 'extra') {
+      document.getElementById('extraShuffle').checked = quizMode === 'random';
+      updateExtraCount();
+    }
+    updateSetBanner();
     currentIdx = 0;
     score = progress.score;
     wrongCount = progress.wrongCount;
@@ -3792,7 +4012,7 @@ function setHeaderQuiz(total) {
   const mainHeader = document.getElementById('mainHeader');
   mainHeader.innerHTML = `
     <h1>🧬 Bio-Mathematics</h1>
-    <p class="hdr-sub">Bio-Mathematics &bull; الكويزين اللي امتحناهم الترم دا &bull; <bdi>65</bdi> MCQ</p>
+    <p class="hdr-sub">Bio-Mathematics &bull; ${currentSet === 'extra' ? 'اسألة زيادة' : currentSet === 'banks' ? 'بنوك السنة اللي فاتت' : 'كويزات الترم'} &bull; <bdi>${total}</bdi> MCQ</p>
     <div class="progress-bar-wrap"><div class="progress-bar-fill" id="pbFill" style="width:0%"></div></div>
     <div class="progress-text" id="pbText">Question 1 of ${total}</div>
     <button id="homeBtn" onclick="goHome()" style="display: flex; position: absolute; top: clamp(12px, 3.5vw, 18px); left: clamp(12px, 3.5vw, 18px); background: rgba(255,255,255,0.18); border: none; border-radius: 50%; width: 38px; height: 38px; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; transition: all 0.2s; z-index: 101;" title="العودة للرئيسية">🏠</button>
@@ -3856,16 +4076,7 @@ function startQuiz(set) {
   userAnswers = new Array(quizQuestions.length).fill(null);
 
   setHeaderQuiz(quizQuestions.length);
-  const bn = document.getElementById('quizBanner');
-  if (bn) {
-    if (currentSet === 'banks') {
-      bn.innerHTML = `📚 بنوك السنة اللي فاتت — ${quizQuestions.length} سؤال`;
-      bn.style.background = 'linear-gradient(135deg,#0f766e,#14b8a6)';
-    } else {
-      bn.innerHTML = `📘 الكويزين اللي امتحناهم الترم دا — ${quizQuestions.length} سؤال`;
-      bn.style.background = 'linear-gradient(135deg,#4338ca,#818cf8)';
-    }
-  }
+  updateSetBanner();
   showScreen('quizScreen');
   renderQuizSheet();
   saveProgress();
@@ -3926,16 +4137,7 @@ function startSpecialMode(type, set) {
   userAnswers = new Array(quizQuestions.length).fill(null);
 
   setHeaderQuiz(quizQuestions.length);
-  const bn = document.getElementById('quizBanner');
-  if (bn) {
-    if (currentSet === 'banks') {
-      bn.innerHTML = `📚 بنوك السنة اللي فاتت — ${quizQuestions.length} سؤال`;
-      bn.style.background = 'linear-gradient(135deg,#0f766e,#14b8a6)';
-    } else {
-      bn.innerHTML = `📘 الكويزين اللي امتحناهم الترم دا — ${quizQuestions.length} سؤال`;
-      bn.style.background = 'linear-gradient(135deg,#4338ca,#818cf8)';
-    }
-  }
+  updateSetBanner();
   showScreen('quizScreen');
   renderQuizSheet();
 }
@@ -3997,7 +4199,7 @@ function renderQuizSheet() {
         <div style="display: flex; gap: 6px; align-items: center;">
           <span class="q-badge">سؤال ${qIdx + 1} / ${quizQuestions.length}</span>
           <span class="q-lec-tag">${q.lec}</span>
-          ${q.bank ? ((q.rep > 1 ? '<span class="rep-chip">🔁 اتكرر ×' + q.rep + '</span>' : '') + '<span class="src-chip">' + (q.src === 'mid' ? '📘 بنك الميد' : '📗 بنك الفاينل') + '</span>') : (q.quiz === 2 ? '<span class="src-chip">📘 الكويز الثاني</span>' : '<span class="src-chip">📗 كويز الميد</span>')}
+          ${extraSource(q) ? '<span class="src-chip" dir="rtl">' + extraSource(q) + '</span>' : q.bank ? ((q.rep > 1 ? '<span class="rep-chip">🔁 اتكرر ×' + q.rep + '</span>' : '') + '<span class="src-chip">' + (q.src === 'mid' ? '📘 بنك الميد' : '📗 بنك الفاينل') + '</span>') : (q.quiz === 2 ? '<span class="src-chip">📘 الكويز الثاني</span>' : '<span class="src-chip">📗 كويز الميد</span>')}
         </div>
         <button id="flagBtn_${qIdx}" onclick="toggleFlagSheet(${qIdx}, this)" style="background: var(--bg); border: 1px solid var(--border); border-radius: 20px; font-size: 0.8rem; cursor: pointer; user-select: none; padding: 4px 10px; display: flex; align-items: center; gap: 4px; color: ${isFlagged ? '#f59e0b' : 'var(--muted)'}; font-weight: 700; border-color: ${isFlagged ? '#f59e0b' : 'var(--border)'}; transition: all 0.2s;">
           <span>${isFlagged ? '★' : '☆'}</span> <span>${isFlagged ? 'محدد' : 'تحديد'}</span>
@@ -4012,6 +4214,7 @@ function renderQuizSheet() {
         ${optsHtml}
       </div>
       ${fbHtml}
+      <div id="extraReason_${qIdx}">${isAnswered ? extraExplanation(q) : ''}</div>
     `;
     container.appendChild(card);
   });
@@ -4035,6 +4238,9 @@ function answerQuestionSheet(qIdx, chosen, btn) {
     allTimeWrong.add(q.originalIdx);
   }
   saveWrongToLocalStorage();
+
+  const reason = document.getElementById('extraReason_' + qIdx);
+  if (reason) reason.innerHTML = extraExplanation(q);
 
   // Highlight choices
   const optsContainer = document.getElementById(`opts_${qIdx}`);
@@ -4222,16 +4428,7 @@ function retryWrongOnly() {
   userAnswers = new Array(quizQuestions.length).fill(null);
 
   setHeaderQuiz(quizQuestions.length);
-  const bn = document.getElementById('quizBanner');
-  if (bn) {
-    if (currentSet === 'banks') {
-      bn.innerHTML = `📚 بنوك السنة اللي فاتت — ${quizQuestions.length} سؤال`;
-      bn.style.background = 'linear-gradient(135deg,#0f766e,#14b8a6)';
-    } else {
-      bn.innerHTML = `📘 الكويزين اللي امتحناهم الترم دا — ${quizQuestions.length} سؤال`;
-      bn.style.background = 'linear-gradient(135deg,#4338ca,#818cf8)';
-    }
-  }
+  updateSetBanner();
   showScreen('quizScreen');
   renderQuizSheet();
 }
@@ -4265,6 +4462,7 @@ function goReview() {
       <div class="rev-q">Q${qi+1}. ${q.q}${sk}</div>
       <span class="rev-lec">${q.lec}</span>
       <div class="rev-opts">${optsHtml}</div>
+      ${extraExplanation(q)}
     `;
     list.appendChild(item);
   });
@@ -4294,7 +4492,7 @@ function setQBankFilter(filter) {
   activeQBankFilter = filter;
 
   // Highlight active button
-  document.querySelectorAll('#qbankFilters button, [id^="qbf_L"]').forEach(btn => {
+  document.querySelectorAll('[id^="qbf_"]').forEach(btn => {
     btn.style.borderColor = 'var(--border)';
     btn.style.background = 'var(--card)';
     btn.style.color = 'var(--muted)';
@@ -4365,6 +4563,8 @@ function renderQBank() {
       match = correctLen < maxLen;
     } else if (activeQBankFilter === 'banks') {
       match = !!q.bank;
+    } else if (activeQBankFilter === 'extra') {
+      match = !!q.extra;
     } else {
       const lecMap = {
         'L1': 'Preprocessing',
@@ -4373,7 +4573,7 @@ function renderQBank() {
         'L4': 'Optimization',
         'L5': 'Genetic Algorithms'
       };
-      match = !q.bank && q.lec === lecMap[activeQBankFilter];
+      match = !q.bank && !q.extra && q.lec === lecMap[activeQBankFilter];
     }
 
     // Apply Search Filter
@@ -4451,7 +4651,7 @@ function renderQBank() {
     item.innerHTML = `
       <div class="qbank-meta-row">
         <div style="display: flex; gap: 6px; align-items: center;">
-          <span class="qbank-num-badge" style="background: rgba(99,102,241,0.06); color: ${accentColor}; border-color: rgba(99,102,241,0.05);">${q.bank ? ('📚 بنك ' + (q.src === 'mid' ? 'الميد' : 'الفاينل') + ' · سؤال ' + q.n) : (q.quiz === 2 ? '📘 الكويز الثاني · سؤال ' + q.n : '📗 كويز الميد · سؤال ' + q.n)}</span>
+          <span class="qbank-num-badge" style="background: rgba(99,102,241,0.06); color: ${accentColor}; border-color: rgba(99,102,241,0.05);">${extraSource(q) || (q.bank ? ('📚 بنك ' + (q.src === 'mid' ? 'الميد' : 'الفاينل') + ' · سؤال ' + q.n) : (q.quiz === 2 ? '📘 الكويز الثاني · سؤال ' + q.n : '📗 كويز الميد · سؤال ' + q.n))}</span>
           <span class="qbank-lec-badge">${q.lec}</span>${q.bank && q.rep > 1 ? '<span class="rep-chip">🔁 اتكرر ×' + q.rep + '</span>' : '' }
         </div>
         <button class="qbank-star-btn" onclick="toggleFlagQBank(${q.originalIdx}, this)" style="color: ${isFlagged ? '#f59e0b' : 'var(--muted)'};" title="تحديد السؤال">
@@ -4467,6 +4667,7 @@ function renderQBank() {
       <!-- Choices container -->
       <div id="qbc_choices_${q.originalIdx}" style="display: flex; flex-direction: column; gap: 4px;">
         ${optsHtml}
+        ${extraExplanation(q)}
       </div>
     `;
     list.appendChild(item);
@@ -4521,8 +4722,7 @@ function updateNotLongestCount() {
   ['quiz', 'banks'].forEach(function (set) {
     const el = document.getElementById('notLongestCount_' + set);
     if (!el) return;
-    const isBank = set === 'banks';
-    el.textContent = QUESTIONS.filter(q => !!q.bank === isBank && q.opts[q.ans].length < Math.max(...q.opts.map(o => o.length))).length;
+    el.textContent = QUESTIONS.filter((q, idx) => inSet(idx, set) && q.opts[q.ans].length < Math.max(...q.opts.map(o => o.length))).length;
   });
 }
 
@@ -4533,7 +4733,7 @@ function updateHomeExtras() {
   if (qsBtn) qsBtn.textContent = QUESTIONS.length;
   const revAll = document.getElementById('revAllCount');
   if (revAll) revAll.textContent = QUESTIONS.length;
-  const mainQ = QUESTIONS.filter(q => !q.bank).length;
+  const mainQ = groupQuestions('all').length;
   document.querySelectorAll('.hdr-sub').forEach(el => {
     el.innerHTML = `Bio-Mathematics &bull; الكويزين اللي امتحناهم الترم دا &bull; <bdi>${mainQ}</bdi> MCQ`;
   });
@@ -4543,14 +4743,15 @@ function updateHomeExtras() {
   const qbfL4 = document.getElementById('qbf_L4');
   if (qbfL4) qbfL4.innerHTML = `⚙️ Optimization &amp; Gradient Descent <bdi dir="ltr">(${QUESTIONS.filter(q => q.lec === 'Optimization').length})</bdi>`;
   const qbfL5 = document.getElementById('qbf_L5');
-  if (qbfL5) qbfL5.innerHTML = `🧬 Genetic Algorithms <bdi dir="ltr">(${QUESTIONS.filter(q => q.lec === 'Genetic Algorithms').length})</bdi>`;
+  if (qbfL5) qbfL5.innerHTML = `🧬 Genetic Algorithms <bdi dir="ltr">(${QUESTIONS.filter(q => !q.extra && q.lec === 'Genetic Algorithms').length})</bdi>`;
   const qbfB = document.getElementById('qbf_banks');
   if (qbfB) qbfB.innerHTML = `📚 بنوك السنة اللي فاتت <bdi dir="ltr">(${QUESTIONS.filter(q => q.bank).length})</bdi>`;
   const hb = document.getElementById('heroBadges');
   if (hb) {
     hb.innerHTML = LEC_LABEL_KEYS.map(k =>
-      `<span class="lec-badge">${LEC_LABELS[k]} (${QUESTIONS.filter(q => q.lec === LEC_CODES[k]).length} Qs)</span>`
+      `<span class="lec-badge">${LEC_LABELS[k]} (${QUESTIONS.filter(q => !q.extra && q.lec === LEC_CODES[k]).length} Qs)</span>`
     ).join('')
+      + `<a class="lec-badge" href="#extra-questions">اسألة زيادة (153)</a>`
       + `<span class="lec-badge" style="border-color:#14b8a6; color:#0f766e;">📚 بنوك السنة اللي فاتت <bdi dir="ltr">(${QUESTIONS.filter(q => q.bank).length})</bdi></span>`
       + `<span class="lec-badge mid-chip" role="button" tabindex="0" onclick="goToProblem()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToProblem();}">🧮 المسائل المقالي — K-Means و GA</span>`;
   }
